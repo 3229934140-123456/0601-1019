@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, Image, Button } from '@tarojs/components';
 import Taro, { useRouter } from '@tarojs/taro';
 import classnames from 'classnames';
 import { useCart } from '@/store/cart-context';
+import { useUser } from '@/store/user-context';
 import { getProductById } from '@/data/products';
 import { Product } from '@/types';
 import styles from './index.module.scss';
@@ -10,8 +11,13 @@ import styles from './index.module.scss';
 const DetailPage: React.FC = () => {
   const router = useRouter();
   const { addItem } = useCart();
+  const { isFavorite: checkFavorite, addFavorite, removeFavorite } = useUser();
   const [product, setProduct] = useState<Product | null>(null);
-  const [isFavorite, setIsFavorite] = useState(false);
+
+  const isFavorite = useMemo(() => {
+    if (!product) return false;
+    return checkFavorite(product.id);
+  }, [product, checkFavorite]);
 
   useEffect(() => {
     const { id } = router.params;
@@ -48,11 +54,15 @@ const DetailPage: React.FC = () => {
   };
 
   const handleToggleFavorite = () => {
-    setIsFavorite(!isFavorite);
-    Taro.showToast({
-      title: isFavorite ? '已取消收藏' : '已收藏',
-      icon: 'success'
-    });
+    if (!product) return;
+
+    if (isFavorite) {
+      removeFavorite(product.id);
+      Taro.showToast({ title: '已取消收藏', icon: 'success' });
+    } else {
+      addFavorite(product);
+      Taro.showToast({ title: '已收藏', icon: 'success' });
+    }
   };
 
   const getStockStatus = () => {

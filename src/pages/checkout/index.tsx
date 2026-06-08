@@ -1,19 +1,22 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { View, Text, Image, Button } from '@tarojs/components';
 import Taro from '@tarojs/taro';
 import classnames from 'classnames';
 import { useCart } from '@/store/cart-context';
-import { getAvailableCoupons } from '@/data/coupons';
+import { useUser } from '@/store/user-context';
 import styles from './index.module.scss';
 
 type DeliveryType = 'pickup' | 'takeaway';
 
 const CheckoutPage: React.FC = () => {
   const { items, totalPrice, discountPrice, finalPrice, clearCart } = useCart();
+  const { coupons, useCoupon, addOrder } = useUser();
   const [deliveryType, setDeliveryType] = useState<DeliveryType>('takeaway');
   const [selectedCoupon, setSelectedCoupon] = useState<string | null>(null);
 
-  const availableCoupons = getAvailableCoupons();
+  const availableCoupons = useMemo(() => {
+    return coupons.filter(c => c.status === 'available');
+  }, [coupons]);
   const storeName = '智慧便利店（中心店）';
   const storeAddr = '市中心广场1号';
 
@@ -46,17 +49,36 @@ const CheckoutPage: React.FC = () => {
 
     Taro.showModal({
       title: '确认支付',
-      content: `订单金额：¥${finalPrice.toFixed(2)}`,
+      content: `订单金额：¥${actualFinalPrice.toFixed(2)}`,
       success: (res) => {
         if (res.confirm) {
           Taro.showLoading({ title: '支付中...' });
           setTimeout(() => {
             Taro.hideLoading();
+
+            if (selectedCoupon) {
+              useCoupon(selectedCoupon);
+            }
+
+            const orderId = `ORD${Date.now()}`;
+            addOrder({
+              id: orderId,
+              orderNo: orderId,
+              items: [...items],
+              totalPrice,
+              discountPrice: discountPrice + couponDiscount,
+              finalPrice: actualFinalPrice,
+              deliveryType,
+              status: 'completed',
+              createTime: new Date().toLocaleString(),
+              couponId: selectedCoupon || undefined
+            });
+
             clearCart();
             Taro.showToast({ title: '支付成功', icon: 'success' });
             setTimeout(() => {
               Taro.redirectTo({
-                url: `/pages/order-detail/index?orderId=ORD${Date.now()}`
+                url: `/pages/order-detail/index?orderId=${orderId}`
               });
             }, 1500);
           }, 1500);
@@ -65,8 +87,13 @@ const CheckoutPage: React.FC = () => {
     });
   };
 
-  const couponDiscount = selectedCoupon ? 5 : 0;
-  const actualFinalPrice = finalPrice - couponDiscount;
+  const selectedCouponData = useMemo(() => {
+    if (!selectedCoupon) return null;
+    return availableCoupons.find(c => c.id === selectedCoupon) || null;
+  }, [selectedCoupon, availableCoupons]);
+
+  const couponDiscount = selectedCouponData?.discountValue || 0;
+  const actualFinalPrice = Math.max(0, finalPrice - couponDiscount);
 
   return (
     <View className={styles.page}>

@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
-import { View, Text, Image, Button, ScrollView } from '@tarojs/components';
+import React, { useState, useEffect } from 'react';
+import { View, Text, Image, Button, ScrollView, Textarea } from '@tarojs/components';
 import Taro, { useRouter } from '@tarojs/taro';
+import classnames from 'classnames';
+import { useUser } from '@/store/user-context';
 import { products } from '@/data/products';
 import { CartItem } from '@/types';
 import styles from './index.module.scss';
@@ -8,56 +10,113 @@ import styles from './index.module.scss';
 const OrderDetailPage: React.FC = () => {
   const router = useRouter();
   const { orderId } = router.params;
+  const { orders, hasReview, getReview, addReview } = useUser();
 
-  const mockOrderItems: CartItem[] = products.slice(0, 3).map(p => ({
+  const [showReviewModal, setShowReviewModal] = useState(false);
+  const [rating, setRating] = useState(5);
+  const [reviewContent, setReviewContent] = useState('');
+  const [isReviewed, setIsReviewed] = useState(false);
+  const [reviewData, setReviewData] = useState<{ rating: number; content: string; time: string } | null>(null);
+
+  const order = orders.find(o => o.id === orderId);
+
+  const orderItems = order?.items || products.slice(0, 2).map(p => ({
     product: p,
-    quantity: Math.floor(Math.random() * 3) + 1
+    quantity: 1
   }));
 
-  const totalPrice = mockOrderItems.reduce(
+  const totalPrice = order?.totalPrice || orderItems.reduce(
     (sum, item) => sum + item.product.price * item.quantity,
     0
   );
-  const discountPrice = totalPrice >= 30 ? 5 : 0;
-  const finalPrice = totalPrice - discountPrice;
+  const discountPrice = order?.discountPrice || (totalPrice >= 30 ? 5 : 0);
+  const finalPrice = order?.finalPrice || (totalPrice - discountPrice);
+  const orderStatus = order?.status || 'completed';
+  const orderNo = order?.orderNo || orderId || 'ORD20260608001';
+  const createTime = order?.createTime || '2026-06-08 14:30:00';
+  const deliveryType = order?.deliveryType || 'takeaway';
 
-  const [orderStatus] = useState('paid');
+  useEffect(() => {
+    const oid = orderId || 'ORD20260608001';
+    if (hasReview(oid)) {
+      setIsReviewed(true);
+      setReviewData(getReview(oid) || null);
+    }
+  }, [orderId, hasReview, getReview]);
 
   const handleRefund = () => {
-    Taro.showModal({
-      title: '申请退款',
-      content: '确定要申请退款吗？',
-      success: (res) => {
-        if (res.confirm) {
-          Taro.showToast({ title: '退款申请已提交', icon: 'success' });
-        }
-      }
+    console.log('[OrderDetail] go to refund');
+    Taro.navigateTo({
+      url: `/pages/after-sales/index?orderId=${orderId || 'ORD20260608001'}&type=refund`
     });
   };
 
   const handleReview = () => {
-    Taro.showToast({ title: '评价功能开发中', icon: 'none' });
+    if (isReviewed) {
+      Taro.showToast({ title: '您已评价过此订单', icon: 'none' });
+      return;
+    }
+    setShowReviewModal(true);
+  };
+
+  const handleSubmitReview = () => {
+    if (rating === 0) {
+      Taro.showToast({ title: '请选择评分', icon: 'none' });
+      return;
+    }
+    if (!reviewContent.trim()) {
+      Taro.showToast({ title: '请填写评价内容', icon: 'none' });
+      return;
+    }
+
+    const oid = orderId || 'ORD20260608001';
+    addReview(oid, rating, reviewContent.trim());
+    setIsReviewed(true);
+    setReviewData({
+      rating,
+      content: reviewContent.trim(),
+      time: new Date().toLocaleString()
+    });
+    setShowReviewModal(false);
+    setRating(5);
+    setReviewContent('');
+    Taro.showToast({ title: '评价成功', icon: 'success' });
   };
 
   const handleReceipt = () => {
     Taro.showToast({ title: '电子小票已保存', icon: 'success' });
   };
 
-  const handleBack = () => {
-    Taro.switchTab({ url: '/pages/mine/index' });
-  };
-
-  const statusConfig = {
+  const statusConfig: Record<string, { icon: string; title: string; desc: string; headerClass?: string }> = {
     pending: { icon: '💳', title: '待支付', desc: '请尽快完成支付' },
     paid: { icon: '✅', title: '支付成功', desc: '请到店取货或等待配送' },
     completed: { icon: '🎉', title: '已完成', desc: '感谢您的惠顾' },
     refunded: { icon: '↩️', title: '已退款', desc: '退款已退回原账户' }
   };
 
-  const status = statusConfig[orderStatus as keyof typeof statusConfig] || statusConfig.paid;
+  const status = statusConfig[orderStatus] || statusConfig.paid;
+
+  const renderStars = (count: number, interactive = false, size = 'normal') => {
+    const stars = [];
+    for (let i = 1; i <= 5; i++) {
+      stars.push(
+        <Text
+          key={i}
+          className={classnames(
+            size === 'small' ? styles.starSmall : styles.star,
+            i <= count && styles.starActive
+          )}
+          onClick={() => interactive && setRating(i)}
+        >
+          {i <= count ? '★' : '☆'}
+        </Text>
+      );
+    }
+    return stars;
+  };
 
   return (
-    <ScrollView className={styles.page} scrollY>
+    <View className={styles.page}>
       {/* 状态头部 */}
       <View className={styles.statusHeader}>
         <Text className={styles.statusIcon}>{status.icon}</Text>
@@ -74,7 +133,7 @@ const OrderDetailPage: React.FC = () => {
         <View className={styles.deliveryInfo}>
           <View className={styles.infoRow}>
             <Text className={styles.infoLabel}>取货方式</Text>
-            <Text className={styles.infoValue}>店内带走</Text>
+            <Text className={styles.infoValue}>{deliveryType === 'pickup' ? '门店自提' : '店内带走'}</Text>
           </View>
           <View className={styles.infoRow}>
             <Text className={styles.infoLabel}>门店地址</Text>
@@ -87,7 +146,7 @@ const OrderDetailPage: React.FC = () => {
       <View className={styles.section}>
         <Text className={styles.sectionTitle}>商品清单</Text>
         <View className={styles.goodsList}>
-          {mockOrderItems.map(item => (
+          {orderItems.map(item => (
             <View key={item.product.id} className={styles.goodsItem}>
               <Image
                 className={styles.goodsImage}
@@ -127,6 +186,20 @@ const OrderDetailPage: React.FC = () => {
         </View>
       </View>
 
+      {/* 评价展示（已评价时显示） */}
+      {isReviewed && reviewData && (
+        <View className={styles.section}>
+          <Text className={styles.sectionTitle}>我的评价</Text>
+          <View className={styles.reviewDisplay}>
+            <View className={styles.reviewStars}>
+              {renderStars(reviewData.rating, false, 'small')}
+            </View>
+            <Text className={styles.reviewContent}>{reviewData.content}</Text>
+            <Text className={styles.reviewTime}>{reviewData.time}</Text>
+          </View>
+        </View>
+      )}
+
       {/* 电子小票 */}
       <View className={styles.receiptSection}>
         <View className={styles.receiptTitle}>
@@ -138,11 +211,11 @@ const OrderDetailPage: React.FC = () => {
         <View className={styles.receiptContent}>
           <View className={styles.receiptLine}>
             <Text>订单号</Text>
-            <Text>{orderId || 'ORD20260608001'}</Text>
+            <Text>{orderNo}</Text>
           </View>
           <View className={styles.receiptLine}>
             <Text>下单时间</Text>
-            <Text>2026-06-08 14:30:25</Text>
+            <Text>{createTime}</Text>
           </View>
           <View className={styles.receiptLine}>
             <Text>支付时间</Text>
@@ -165,11 +238,11 @@ const OrderDetailPage: React.FC = () => {
         <View className={styles.orderInfo}>
           <View className={styles.orderRow}>
             <Text className={styles.orderLabel}>订单编号</Text>
-            <Text className={styles.orderValue}>{orderId || 'ORD20260608001'}</Text>
+            <Text className={styles.orderValue}>{orderNo}</Text>
           </View>
           <View className={styles.orderRow}>
             <Text className={styles.orderLabel}>下单时间</Text>
-            <Text className={styles.orderValue}>2026-06-08 14:30:25</Text>
+            <Text className={styles.orderValue}>{createTime}</Text>
           </View>
           <View className={styles.orderRow}>
             <Text className={styles.orderLabel}>会员等级</Text>
@@ -184,28 +257,71 @@ const OrderDetailPage: React.FC = () => {
 
       {/* 底部操作按钮 */}
       <View className={styles.actionButtons}>
-        {orderStatus === 'paid' && (
+        {(orderStatus === 'paid' || orderStatus === 'completed') && (
           <>
             <Button className={`${styles.actionBtn} ${styles.secondaryBtn}`} onClick={handleRefund}>
               申请退款
             </Button>
-            <Button className={`${styles.actionBtn} ${styles.primaryBtn}`} onClick={handleReview}>
-              评价订单
-            </Button>
-          </>
-        )}
-        {orderStatus === 'completed' && (
-          <>
-            <Button className={`${styles.actionBtn} ${styles.secondaryBtn}`} onClick={handleRefund}>
-              申请售后
-            </Button>
-            <Button className={`${styles.actionBtn} ${styles.primaryBtn}`} onClick={handleReview}>
-              再来一单
+            <Button
+              className={`${styles.actionBtn} ${isReviewed ? styles.secondaryBtn : styles.primaryBtn}`}
+              onClick={handleReview}
+            >
+              {isReviewed ? '查看评价' : '评价订单'}
             </Button>
           </>
         )}
       </View>
-    </ScrollView>
+
+      {/* 评价弹窗 */}
+      {showReviewModal && (
+        <View className={styles.reviewModal} onClick={() => setShowReviewModal(false)}>
+          <View className={styles.reviewModalContent} onClick={(e) => e.stopPropagation()}>
+            <Text className={styles.reviewModalTitle}>评价订单</Text>
+
+            <View className={styles.ratingSection}>
+              <Text className={styles.ratingLabel}>服务评分</Text>
+              <View className={styles.starsRow}>
+                {renderStars(rating, true)}
+              </View>
+              <Text className={styles.ratingText}>
+                {rating === 1 && '非常差'}
+                {rating === 2 && '比较差'}
+                {rating === 3 && '一般'}
+                {rating === 4 && '比较满意'}
+                {rating === 5 && '非常满意'}
+              </Text>
+            </View>
+
+            <View className={styles.textareaSection}>
+              <Text className={styles.textareaLabel}>评价内容</Text>
+              <Textarea
+                className={styles.reviewTextarea}
+                placeholder="请输入您的评价，分享购物体验..."
+                value={reviewContent}
+                onInput={(e) => setReviewContent(e.detail.value)}
+                maxlength={200}
+              />
+              <Text className={styles.charCount}>{reviewContent.length}/200</Text>
+            </View>
+
+            <View className={styles.modalButtons}>
+              <Button
+                className={`${styles.modalBtn} ${styles.modalCancelBtn}`}
+                onClick={() => setShowReviewModal(false)}
+              >
+                取消
+              </Button>
+              <Button
+                className={`${styles.modalBtn} ${styles.modalSubmitBtn}`}
+                onClick={handleSubmitReview}
+              >
+                提交评价
+              </Button>
+            </View>
+          </View>
+        </View>
+      )}
+    </View>
   );
 };
 

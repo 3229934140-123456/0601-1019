@@ -2,33 +2,60 @@ import React, { useState } from 'react';
 import { View, Text, Button, ScrollView } from '@tarojs/components';
 import Taro from '@tarojs/taro';
 import classnames from 'classnames';
-import { coupons } from '@/data/coupons';
+import { useUser } from '@/store/user-context';
+import { claimableCoupons } from '@/data/coupons';
 import { Coupon } from '@/types';
 import EmptyState from '@/components/EmptyState';
 import styles from './index.module.scss';
 
-type TabType = 'available' | 'used' | 'expired';
+type TabType = 'claimable' | 'available' | 'used' | 'expired';
 
 const CouponsPage: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<TabType>('available');
+  const { coupons, receiveCoupon, useCoupon } = useUser();
+  const [activeTab, setActiveTab] = useState<TabType>('claimable');
+
+  const availableCount = coupons.filter(c => c.status === 'available').length;
+  const usedCount = coupons.filter(c => c.status === 'used').length;
+  const expiredCount = coupons.filter(c => c.status === 'expired').length;
+  const claimableCount = claimableCoupons.filter(
+    c => !coupons.some(uc => uc.id === c.id)
+  ).length;
 
   const tabs = [
-    { key: 'available' as const, label: '可使用', count: coupons.filter(c => c.status === 'available').length },
-    { key: 'used' as const, label: '已使用', count: coupons.filter(c => c.status === 'used').length },
-    { key: 'expired' as const, label: '已过期', count: coupons.filter(c => c.status === 'expired').length }
+    { key: 'claimable' as const, label: '可领取', count: claimableCount },
+    { key: 'available' as const, label: '可使用', count: availableCount },
+    { key: 'used' as const, label: '已使用', count: usedCount },
+    { key: 'expired' as const, label: '已过期', count: expiredCount }
   ];
 
-  const filteredCoupons = coupons.filter(c => c.status === activeTab);
+  const getFilteredCoupons = (): Coupon[] => {
+    if (activeTab === 'claimable') {
+      return claimableCoupons.filter(c => !coupons.some(uc => uc.id === c.id));
+    }
+    return coupons.filter(c => c.status === activeTab);
+  };
+
+  const filteredCoupons = getFilteredCoupons();
+
+  const handleReceive = (coupon: Coupon) => {
+    console.log('[Coupons] receive coupon', coupon.id);
+    receiveCoupon(coupon);
+    Taro.showToast({ title: '领取成功', icon: 'success' });
+  };
 
   const handleUseCoupon = (coupon: Coupon) => {
     if (coupon.status !== 'available') return;
     console.log('[Coupons] use coupon', coupon.id);
-    Taro.showToast({ title: '去使用', icon: 'none' });
-    Taro.switchTab({ url: '/pages/index/index' });
-  };
-
-  const handleReceive = () => {
-    Taro.showToast({ title: '领取成功', icon: 'success' });
+    Taro.showActionSheet({
+      itemList: ['去分类页选购', '去购物车结算'],
+      success: (res) => {
+        if (res.tapIndex === 0) {
+          Taro.switchTab({ url: '/pages/category/index' });
+        } else if (res.tapIndex === 1) {
+          Taro.switchTab({ url: '/pages/cart/index' });
+        }
+      }
+    });
   };
 
   const formatCouponValue = (coupon: Coupon) => {
@@ -42,6 +69,25 @@ const CouponsPage: React.FC = () => {
       default:
         return { amount: coupon.value, unit: '元', condition: '' };
     }
+  };
+
+  const getButtonText = () => {
+    if (activeTab === 'claimable') return '立即领取';
+    if (activeTab === 'available') return '立即使用';
+    if (activeTab === 'used') return '已使用';
+    return '已过期';
+  };
+
+  const handleButtonClick = (coupon: Coupon) => {
+    if (activeTab === 'claimable') {
+      handleReceive(coupon);
+    } else if (activeTab === 'available') {
+      handleUseCoupon(coupon);
+    }
+  };
+
+  const isButtonDisabled = () => {
+    return activeTab === 'used' || activeTab === 'expired';
   };
 
   return (
@@ -64,17 +110,21 @@ const CouponsPage: React.FC = () => {
         {filteredCoupons.length > 0 ? (
           filteredCoupons.map(coupon => {
             const { amount, unit, condition } = formatCouponValue(coupon);
-            const isDisabled = coupon.status !== 'available';
+            const isDisabled = isButtonDisabled();
 
             return (
               <View
                 key={coupon.id}
                 className={classnames(
                   styles.couponCard,
-                  isDisabled && styles.couponUsed
+                  isDisabled && styles.couponUsed,
+                  activeTab === 'claimable' && styles.claimableCard
                 )}
               >
-                <View className={styles.couponLeft}>
+                <View className={classnames(
+                  styles.couponLeft,
+                  activeTab === 'claimable' && styles.claimableLeft
+                )}>
                   {coupon.type === 'discount' ? (
                     <Text className={styles.couponAmount}>{amount}</Text>
                   ) : (
@@ -99,21 +149,21 @@ const CouponsPage: React.FC = () => {
                     <Button
                       className={classnames(
                         styles.couponBtn,
-                        coupon.status === 'used' && styles.used,
-                        coupon.status === 'expired' && styles.expired
+                        activeTab === 'claimable' && styles.receiveBtn,
+                        (activeTab === 'used' || activeTab === 'expired') && styles.disabledBtn
                       )}
-                      onClick={() => handleUseCoupon(coupon)}
+                      onClick={() => handleButtonClick(coupon)}
                       disabled={isDisabled}
                     >
-                      {coupon.status === 'available' ? '立即使用' : coupon.status === 'used' ? '已使用' : '已过期'}
+                      {getButtonText()}
                     </Button>
                   </View>
                 </View>
 
-                {coupon.status === 'used' && (
+                {activeTab === 'used' && (
                   <View className={styles.couponMask}>✓</View>
                 )}
-                {coupon.status === 'expired' && (
+                {activeTab === 'expired' && (
                   <View className={styles.couponMask}>✕</View>
                 )}
               </View>
@@ -123,10 +173,18 @@ const CouponsPage: React.FC = () => {
           <View className={styles.emptyWrapper}>
             <EmptyState
               icon="🎫"
-              title={activeTab === 'available' ? '暂无可用优惠券' : activeTab === 'used' ? '暂无已使用优惠券' : '暂无已过期优惠券'}
-              description={activeTab === 'available' ? '快去领取优惠券吧' : ''}
+              title={
+                activeTab === 'claimable' ? '暂无可领取优惠券' :
+                activeTab === 'available' ? '暂无可用优惠券' :
+                activeTab === 'used' ? '暂无已使用优惠券' :
+                '暂无已过期优惠券'
+              }
+              description={
+                activeTab === 'claimable' ? '敬请期待更多优惠活动' :
+                activeTab === 'available' ? '快去领券中心领取吧' : ''
+              }
               buttonText={activeTab === 'available' ? '去领券' : undefined}
-              onButtonClick={activeTab === 'available' ? handleReceive : undefined}
+              onButtonClick={activeTab === 'available' ? () => setActiveTab('claimable') : undefined}
             />
           </View>
         )}

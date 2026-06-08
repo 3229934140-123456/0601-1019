@@ -137,13 +137,23 @@
     background: $color-primary-dark;
   }
 
-  &.used {
-    background: $color-text-disabled;
+  &.receiveBtn {
+    background: linear-gradient(135deg, $color-secondary 0%, #FFB800 100%);
+    color: $color-text-primary;
+    font-weight: $font-weight-medium;
   }
 
-  &.expired {
+  &.disabledBtn {
     background: $color-text-disabled;
   }
+}
+
+.claimableCard {
+  border: 2rpx dashed $color-secondary;
+}
+
+.claimableLeft {
+  background: linear-gradient(135deg, #FFB800 0%, $color-secondary 100%) !important;
 }
 
 .couponUsed {

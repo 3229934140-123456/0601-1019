@@ -10,7 +10,8 @@ export default defineAppConfig({
     'pages/order-detail/index',
     'pages/favorites/index',
     'pages/coupons/index',
-    'pages/after-sales/index'
+    'pages/after-sales/index',
+    'pages/stock-reminder/index'
   ],
   window: {
     backgroundTextStyle: 'light',

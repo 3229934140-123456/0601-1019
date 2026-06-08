@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { View, Text, ScrollView, Button } from '@tarojs/components';
 import Taro from '@tarojs/taro';
+import { useUser } from '@/store/user-context';
 import { UserInfo } from '@/types';
 import styles from './index.module.scss';
 
@@ -12,8 +13,8 @@ const mockUser: UserInfo = {
   levelName: '黄金会员',
   points: 2580,
   totalSpent: 1280.5,
-  couponCount: 5,
-  favoriteCount: 12
+  couponCount: 0,
+  favoriteCount: 0
 };
 
 const orderTabs = [
@@ -23,22 +24,27 @@ const orderTabs = [
   { key: 'refund', icon: '↩️', text: '退款/售后', count: 0 }
 ];
 
-const menuItems = [
-  { id: 'favorites', icon: '❤️', text: '我的收藏', badge: '12件' },
-  { id: 'coupons', icon: '🎫', text: '优惠券', badge: '5张可用' },
-  { id: 'reminder', icon: '🔔', text: '补货提醒', badge: '3件' },
-  { id: 'after-sales', icon: '🛠️', text: '售后服务', badge: '' }
-];
-
 const bottomMenuItems = [
   { id: 'address', icon: '📍', text: '收货地址' },
   { id: 'feedback', icon: '💬', text: '意见反馈' },
   { id: 'settings', icon: '⚙️', text: '设置' },
-  { id: 'service', icon: '👩‍💼', text: '联系客服' }
+  { id: 'service', icon: '�‍💼', text: '联系客服' }
 ];
 
 const MinePage: React.FC = () => {
   const [user] = useState<UserInfo>(mockUser);
+  const { favorites, coupons, stockReminders } = useUser();
+
+  const availableCouponCount = useMemo(() => {
+    return coupons.filter(c => c.status === 'available').length;
+  }, [coupons]);
+
+  const menuItems = useMemo(() => [
+    { id: 'favorites', icon: '❤️', text: '我的收藏', badge: `${favorites.length}件` },
+    { id: 'coupons', icon: '🎫', text: '优惠券', badge: `${availableCouponCount}张可用` },
+    { id: 'reminder', icon: '🔔', text: '补货提醒', badge: `${stockReminders.length}件` },
+    { id: 'after-sales', icon: '�️', text: '售后服务', badge: '' }
+  ], [favorites.length, availableCouponCount, stockReminders.length]);
 
   const handleOrderClick = (key: string) => {
     console.log('[Mine] order click', key);
@@ -53,6 +59,9 @@ const MinePage: React.FC = () => {
         break;
       case 'coupons':
         Taro.navigateTo({ url: '/pages/coupons/index' });
+        break;
+      case 'reminder':
+        Taro.navigateTo({ url: '/pages/stock-reminder/index' });
         break;
       case 'after-sales':
         Taro.navigateTo({ url: '/pages/after-sales/index' });
@@ -92,11 +101,11 @@ const MinePage: React.FC = () => {
             <Text className={styles.statLabel}>积分</Text>
           </View>
           <View className={styles.statItem}>
-            <Text className={styles.statValue}>{user.couponCount}</Text>
+            <Text className={styles.statValue}>{availableCouponCount}</Text>
             <Text className={styles.statLabel}>优惠券</Text>
           </View>
           <View className={styles.statItem}>
-            <Text className={styles.statValue}>{user.favoriteCount}</Text>
+            <Text className={styles.statValue}>{favorites.length}</Text>
             <Text className={styles.statLabel}>收藏</Text>
           </View>
         </View>

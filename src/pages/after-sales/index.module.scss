@@ -3,38 +3,140 @@
 .page {
   min-height: 100vh;
   background: $color-bg-page;
+}
+
+.tabs {
   display: flex;
-  flex-direction: column;
+  background: $color-bg-card;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.tab {
+  flex: 1;
+  text-align: center;
+  padding: $spacing-md 0;
+  font-size: $font-size-md;
+  color: $color-text-secondary;
+  position: relative;
+
+  &.active {
+    color: $color-primary;
+    font-weight: $font-weight-medium;
+
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 48rpx;
+      height: 6rpx;
+      background: $color-primary;
+      border-radius: 3rpx;
+    }
+  }
+}
+
+.recordList {
+  padding: $spacing-md $page-padding;
+}
+
+.recordCard {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-md;
+  margin-bottom: $spacing-md;
+  box-shadow: $shadow-card;
+}
+
+.recordHeader {
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  justify-content: center;
-  padding: $page-padding;
+  margin-bottom: $spacing-sm;
+  padding-bottom: $spacing-sm;
+  border-bottom: 2rpx solid $color-divider;
 }
 
-.icon {
-  font-size: 120rpx;
-  margin-bottom: $spacing-lg;
+.recordOrderNo {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
 }
 
-.title {
-  font-size: $font-size-xl;
-  font-weight: $font-weight-semibold;
-  color: $color-text-primary;
+.statusBadge {
+  padding: 4rpx 16rpx;
+  border-radius: $radius-sm;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+
+  &.statusPending {
+    background: $color-secondary-bg;
+    color: $color-warning;
+  }
+
+  &.statusSuccess {
+    background: rgba(6, 214, 160, 0.1);
+    color: $color-success;
+  }
+
+  &.statusRejected {
+    background: $color-discount-bg;
+    color: $color-discount-text;
+  }
+}
+
+.recordContent {
   margin-bottom: $spacing-sm;
 }
 
-.description {
+.recordReason {
   font-size: $font-size-md;
-  color: $color-text-tertiary;
-  text-align: center;
-  line-height: 1.6;
-  margin-bottom: $spacing-xl;
+  color: $color-text-primary;
+  font-weight: $font-weight-medium;
+  margin-bottom: $spacing-xs;
 }
 
-.button {
+.recordDesc {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  line-height: 1.5;
+}
+
+.recordFooter {
+  padding-top: $spacing-sm;
+  border-top: 2rpx solid $color-divider;
+}
+
+.recordTime {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.emptyRecord {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: $spacing-xl * 2 0;
+}
+
+.emptyIcon {
+  font-size: 80rpx;
+  margin-bottom: $spacing-md;
+}
+
+.emptyText {
+  font-size: $font-size-md;
+  color: $color-text-tertiary;
+  margin-bottom: $spacing-lg;
+}
+
+.emptyBtn {
   @include button-reset;
-  min-width: 240rpx;
+  min-width: 200rpx;
   height: $button-height-md;
-  padding: 0 $spacing-xl;
+  padding: 0 $spacing-lg;
   background: $color-primary;
   border-radius: $radius-button;
   color: $color-text-white;
@@ -42,5 +144,139 @@
 
   &:active {
     background: $color-primary-dark;
+  }
+}
+
+.applyForm {
+  padding: $spacing-md $page-padding;
+  padding-bottom: $spacing-xl;
+}
+
+.formSection {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-md;
+  margin-bottom: $spacing-md;
+  box-shadow: $shadow-card;
+}
+
+.sectionTitle {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  margin-bottom: $spacing-md;
+}
+
+.orderSelector {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $spacing-md;
+  background: $color-bg-page;
+  border-radius: $radius-md;
+}
+
+.orderPreview {
+  flex: 1;
+}
+
+.orderPreviewNo {
+  font-size: $font-size-md;
+  color: $color-text-primary;
+  margin-bottom: 8rpx;
+}
+
+.orderPreviewItem {
+  display: flex;
+  justify-content: space-between;
+}
+
+.orderPreviewName {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  @include text-ellipsis;
+  flex: 1;
+}
+
+.orderPreviewQty {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+  flex-shrink: 0;
+}
+
+.selectorArrow {
+  font-size: $font-size-lg;
+  color: $color-text-tertiary;
+  margin-left: $spacing-sm;
+}
+
+.reasonList {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-sm;
+}
+
+.reasonItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $spacing-md;
+  background: $color-bg-page;
+  border-radius: $radius-md;
+  border: 2rpx solid transparent;
+  transition: all $transition-base;
+
+  &.reasonItemActive {
+    border-color: $color-primary;
+    background: $color-primary-bg;
+  }
+}
+
+.reasonText {
+  font-size: $font-size-md;
+  color: $color-text-primary;
+}
+
+.reasonCheck {
+  color: $color-primary;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+}
+
+.descTextarea {
+  width: 100%;
+  height: 200rpx;
+  padding: $spacing-md;
+  background: $color-bg-page;
+  border-radius: $radius-md;
+  font-size: $font-size-md;
+  color: $color-text-primary;
+  line-height: 1.6;
+  box-sizing: border-box;
+}
+
+.charCount {
+  text-align: right;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  margin-top: $spacing-xs;
+}
+
+.submitSection {
+  padding: $spacing-md 0;
+}
+
+.submitBtn {
+  @include button-reset;
+  width: 100%;
+  height: 96rpx;
+  background: linear-gradient(135deg, $color-primary 0%, $color-primary-light 100%);
+  border-radius: $radius-button;
+  color: $color-text-white;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-medium;
+
+  &:active {
+    opacity: 0.9;
   }
 }

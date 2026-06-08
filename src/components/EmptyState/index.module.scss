@@ -1,0 +1,53 @@
+@use '@/styles/variables.scss' as *;
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: $spacing-xl * 2 $page-padding;
+}
+
+.iconWrapper {
+  width: 160rpx;
+  height: 160rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: $color-bg-card;
+  border-radius: $radius-round;
+  margin-bottom: $spacing-lg;
+}
+
+.icon {
+  font-size: 80rpx;
+}
+
+.title {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+  margin-bottom: $spacing-sm;
+}
+
+.description {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+  margin-bottom: $spacing-xl;
+}
+
+.button {
+  @include button-reset;
+  min-width: 200rpx;
+  height: $button-height-md;
+  padding: 0 $spacing-lg;
+  background: $color-primary;
+  border-radius: $radius-button;
+  color: $color-text-white;
+  font-size: $font-size-md;
+
+  &:active {
+    background: $color-primary-dark;
+    opacity: 0.9;
+  }
+}

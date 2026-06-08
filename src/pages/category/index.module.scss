@@ -1,0 +1,133 @@
+@use '@/styles/variables.scss' as *;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: $color-bg-page;
+}
+
+.searchBar {
+  padding: $spacing-sm $page-padding;
+  background: $color-bg-card;
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+}
+
+.searchInputWrapper {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  height: 64rpx;
+  padding: 0 $spacing-md;
+  background: $color-bg-page;
+  border-radius: $radius-round;
+}
+
+.searchIcon {
+  font-size: $font-size-md;
+  margin-right: $spacing-sm;
+}
+
+.searchInput {
+  flex: 1;
+  font-size: $font-size-md;
+  color: $color-text-primary;
+}
+
+.scanButton {
+  @include button-reset;
+  width: 64rpx;
+  height: 64rpx;
+  background: $color-primary-bg;
+  border-radius: $radius-round;
+  font-size: $font-size-lg;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:active {
+    background: $color-primary;
+    opacity: 0.9;
+  }
+}
+
+.content {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+.categoryNav {
+  width: 180rpx;
+  background: $color-bg-card;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+
+.categoryItem {
+  position: relative;
+  padding: $spacing-md $spacing-sm;
+  text-align: center;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  transition: all $transition-base;
+
+  &.active {
+    background: $color-bg-page;
+    color: $color-primary;
+    font-weight: $font-weight-medium;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 6rpx;
+      height: 32rpx;
+      background: $color-primary;
+      border-radius: 0 3rpx 3rpx 0;
+    }
+  }
+}
+
+.productListWrapper {
+  flex: 1;
+  overflow-y: auto;
+  padding: $spacing-md;
+}
+
+.sortBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0 $spacing-md;
+}
+
+.sortItem {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+
+  &.active {
+    color: $color-primary;
+    font-weight: $font-weight-medium;
+  }
+}
+
+.productList {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+}
+
+.emptyState {
+  padding: $spacing-xl * 2 0;
+  text-align: center;
+}
+
+.emptyText {
+  font-size: $font-size-md;
+  color: $color-text-tertiary;
+}

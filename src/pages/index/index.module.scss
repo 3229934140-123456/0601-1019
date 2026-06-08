@@ -1,0 +1,227 @@
+@use '@/styles/variables.scss' as *;
+
+.page {
+  min-height: 100vh;
+  background: $color-bg-page;
+}
+
+.header {
+  position: relative;
+  padding: $spacing-md $page-padding $spacing-xl;
+  background: linear-gradient(135deg, $color-primary 0%, $color-primary-light 100%);
+  border-radius: 0 0 32rpx 32rpx;
+}
+
+.searchBar {
+  display: flex;
+  align-items: center;
+  height: 72rpx;
+  padding: 0 $spacing-md;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: $radius-round;
+}
+
+.searchIcon {
+  font-size: $font-size-lg;
+  margin-right: $spacing-sm;
+}
+
+.searchPlaceholder {
+  font-size: $font-size-md;
+  color: $color-text-tertiary;
+}
+
+.bannerSection {
+  margin: -$spacing-lg $page-padding 0;
+  position: relative;
+  z-index: 2;
+}
+
+.banner {
+  width: 100%;
+  height: 280rpx;
+  border-radius: $radius-lg;
+  overflow: hidden;
+}
+
+.bannerImage {
+  width: 100%;
+  height: 100%;
+}
+
+.bannerTitle {
+  position: absolute;
+  left: $spacing-md;
+  bottom: $spacing-md;
+  color: $color-text-white;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  text-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.3);
+}
+
+.quickEntries {
+  margin: $spacing-lg $page-padding;
+  padding: $spacing-md;
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: $spacing-md;
+}
+
+.quickEntry {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $spacing-xs;
+}
+
+.quickEntryIcon {
+  width: 88rpx;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: $color-primary-bg;
+  border-radius: $radius-round;
+  font-size: 40rpx;
+}
+
+.quickEntryText {
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+}
+
+.section {
+  margin: 0 $page-padding $spacing-lg;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $spacing-md;
+}
+
+.sectionTitle {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.sectionMore {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+}
+
+.categoryScroll {
+  margin-bottom: $spacing-lg;
+  @include scroll-x-container;
+  padding: 0 $page-padding;
+}
+
+.categoryItem {
+  @include scroll-x-item(140rpx);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $spacing-xs;
+  margin-right: $spacing-md;
+}
+
+.categoryIcon {
+  width: 96rpx;
+  height: 96rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  font-size: 40rpx;
+  box-shadow: $shadow-card;
+}
+
+.categoryName {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.nearExpirySection {
+  margin-bottom: $spacing-lg;
+}
+
+.nearExpiryHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 $page-padding;
+  margin-bottom: $spacing-md;
+}
+
+.nearExpiryTitle {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+
+  .titleIcon {
+    font-size: $font-size-xl;
+  }
+}
+
+.nearExpiryTag {
+  padding: 4rpx 12rpx;
+  background: $color-discount-bg;
+  color: $color-discount-text;
+  font-size: $font-size-xs;
+  border-radius: $radius-sm;
+}
+
+.productScroll {
+  @include scroll-x-container;
+  padding: 0 $page-padding;
+}
+
+.productCard {
+  @include scroll-x-item(260rpx);
+  margin-right: $spacing-md;
+}
+
+.hotProducts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $spacing-md;
+}
+
+.scanFloatButton {
+  position: fixed;
+  right: $page-padding;
+  bottom: 160rpx;
+  width: 112rpx;
+  height: 112rpx;
+  background: linear-gradient(135deg, $color-primary 0%, $color-primary-light 100%);
+  border-radius: $radius-round;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 24rpx rgba(255, 107, 53, 0.4);
+  z-index: 100;
+
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+.scanIcon {
+  font-size: 44rpx;
+}
+
+.scanText {
+  font-size: 20rpx;
+  color: $color-text-white;
+  margin-top: 4rpx;
+}

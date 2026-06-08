@@ -1,0 +1,228 @@
+@use '@/styles/variables.scss' as *;
+
+.page {
+  min-height: 100vh;
+  background: $color-bg-page;
+}
+
+.scanArea {
+  position: relative;
+  height: 600rpx;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scanFrame {
+  position: relative;
+  width: 400rpx;
+  height: 400rpx;
+  border: 4rpx solid $color-primary;
+  border-radius: $radius-lg;
+}
+
+.scanCorner {
+  position: absolute;
+  width: 40rpx;
+  height: 40rpx;
+  border-color: $color-primary;
+  border-style: solid;
+
+  &.topLeft {
+    top: -4rpx;
+    left: -4rpx;
+    border-width: 8rpx 0 0 8rpx;
+    border-top-left-radius: 8rpx;
+  }
+
+  &.topRight {
+    top: -4rpx;
+    right: -4rpx;
+    border-width: 8rpx 8rpx 0 0;
+    border-top-right-radius: 8rpx;
+  }
+
+  &.bottomLeft {
+    bottom: -4rpx;
+    left: -4rpx;
+    border-width: 0 0 8rpx 8rpx;
+    border-bottom-left-radius: 8rpx;
+  }
+
+  &.bottomRight {
+    bottom: -4rpx;
+    right: -4rpx;
+    border-width: 0 8rpx 8rpx 0;
+    border-bottom-right-radius: 8rpx;
+  }
+}
+
+.scanLine {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4rpx;
+  background: $color-primary;
+  box-shadow: 0 0 20rpx $color-primary;
+  animation: scan 2s linear infinite;
+}
+
+@keyframes scan {
+  0% { top: 0; }
+  50% { top: calc(100% - 4rpx); }
+  100% { top: 0; }
+}
+
+.scanIcon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 80rpx;
+  opacity: 0.3;
+}
+
+.scanTip {
+  position: absolute;
+  bottom: 60rpx;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: $font-size-sm;
+}
+
+.inputSection {
+  margin: $spacing-md $page-padding;
+  padding: $spacing-md;
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
+}
+
+.inputLabel {
+  font-size: $font-size-md;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+  margin-bottom: $spacing-md;
+}
+
+.inputRow {
+  display: flex;
+  gap: $spacing-md;
+}
+
+.barcodeInput {
+  flex: 1;
+  height: 80rpx;
+  padding: 0 $spacing-md;
+  background: $color-bg-page;
+  border-radius: $radius-md;
+  font-size: $font-size-md;
+  color: $color-text-primary;
+}
+
+.addButton {
+  @include button-reset;
+  width: 160rpx;
+  height: 80rpx;
+  background: $color-primary;
+  border-radius: $radius-button;
+  color: $color-text-white;
+  font-size: $font-size-md;
+
+  &:active {
+    background: $color-primary-dark;
+  }
+}
+
+.recentSection {
+  margin: 0 $page-padding;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $spacing-md;
+}
+
+.sectionTitle {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.clearText {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+}
+
+.scanHistory {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+}
+
+.historyItem {
+  display: flex;
+  align-items: center;
+  padding: $spacing-md;
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
+}
+
+.historyImage {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: $radius-md;
+  margin-right: $spacing-md;
+  flex-shrink: 0;
+}
+
+.historyInfo {
+  flex: 1;
+}
+
+.historyName {
+  font-size: $font-size-md;
+  color: $color-text-primary;
+  font-weight: $font-weight-medium;
+  margin-bottom: 8rpx;
+  @include text-ellipsis;
+}
+
+.historySpec {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+  margin-bottom: 8rpx;
+}
+
+.historyPrice {
+  font-size: $font-size-md;
+  color: $color-price;
+  font-weight: $font-weight-semibold;
+}
+
+.historyAddBtn {
+  @include button-reset;
+  width: 64rpx;
+  height: 64rpx;
+  background: $color-primary;
+  border-radius: $radius-round;
+  color: $color-text-white;
+  font-size: $font-size-lg;
+
+  &:active {
+    background: $color-primary-dark;
+  }
+}
+
+.emptyHistory {
+  text-align: center;
+  padding: $spacing-xl * 2 0;
+  color: $color-text-tertiary;
+  font-size: $font-size-md;
+}

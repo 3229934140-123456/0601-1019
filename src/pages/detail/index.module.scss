@@ -1,0 +1,210 @@
+@use '@/styles/variables.scss' as *;
+
+.page {
+  min-height: 100vh;
+  background: $color-bg-page;
+  padding-bottom: 140rpx;
+}
+
+.productImage {
+  width: 100%;
+  height: 600rpx;
+  background: $color-bg-card;
+}
+
+.productInfo {
+  background: $color-bg-card;
+  padding: $spacing-lg $page-padding;
+  margin-bottom: $spacing-md;
+}
+
+.priceRow {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: $spacing-sm;
+}
+
+.priceSymbol {
+  font-size: $font-size-lg;
+  color: $color-price;
+  font-weight: $font-weight-bold;
+}
+
+.priceValue {
+  font-size: 48rpx;
+  color: $color-price;
+  font-weight: $font-weight-bold;
+  line-height: 1;
+}
+
+.originalPrice {
+  font-size: $font-size-md;
+  color: $color-text-tertiary;
+  text-decoration: line-through;
+  margin-left: $spacing-md;
+}
+
+.discountTag {
+  display: inline-block;
+  padding: 4rpx 12rpx;
+  background: $color-discount-bg;
+  color: $color-discount-text;
+  font-size: $font-size-xs;
+  border-radius: $radius-sm;
+  margin-left: $spacing-sm;
+}
+
+.productName {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  line-height: 1.4;
+  margin-bottom: $spacing-sm;
+}
+
+.productDesc {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+  line-height: 1.5;
+}
+
+.tagsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+  margin-top: $spacing-md;
+}
+
+.tag {
+  padding: 4rpx 12rpx;
+  background: $color-primary-bg;
+  color: $color-primary;
+  font-size: $font-size-xs;
+  border-radius: $radius-sm;
+}
+
+.tagNearExpiry {
+  background: $color-secondary-bg;
+  color: $color-warning;
+}
+
+.specSection {
+  background: $color-bg-card;
+  padding: $spacing-md $page-padding;
+  margin-bottom: $spacing-md;
+}
+
+.sectionTitle {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  margin-bottom: $spacing-md;
+}
+
+.specList {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+}
+
+.specItem {
+  display: flex;
+  align-items: center;
+}
+
+.specLabel {
+  width: 140rpx;
+  font-size: $font-size-md;
+  color: $color-text-tertiary;
+  flex-shrink: 0;
+}
+
+.specValue {
+  flex: 1;
+  font-size: $font-size-md;
+  color: $color-text-primary;
+}
+
+.stockWarning {
+  color: $color-warning;
+}
+
+.stockLow {
+  color: $color-error;
+}
+
+.bottomBar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 120rpx;
+  background: $color-bg-card;
+  display: flex;
+  align-items: center;
+  padding: 0 $page-padding;
+  padding-bottom: env(safe-area-inset-bottom);
+  box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.06);
+}
+
+.actionButtons {
+  display: flex;
+  gap: $spacing-md;
+  flex: 1;
+}
+
+.actionButton {
+  @include button-reset;
+  flex: 1;
+  height: 88rpx;
+  border-radius: $radius-button;
+  font-size: $font-size-md;
+  font-weight: $font-weight-medium;
+
+  &:active {
+    opacity: 0.9;
+  }
+}
+
+.addCartButton {
+  background: $color-secondary-bg;
+  color: $color-primary;
+  border: 2rpx solid $color-primary;
+}
+
+.buyNowButton {
+  background: linear-gradient(135deg, $color-primary 0%, $color-primary-light 100%);
+  color: $color-text-white;
+}
+
+.bottomIconButtons {
+  display: flex;
+  gap: $spacing-md;
+  margin-right: $spacing-md;
+}
+
+.iconButton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4rpx;
+  width: 80rpx;
+}
+
+.icon {
+  font-size: 36rpx;
+}
+
+.iconText {
+  font-size: 20rpx;
+  color: $color-text-tertiary;
+}
+
+.iconActive {
+  .icon {
+    color: $color-primary;
+  }
+  .iconText {
+    color: $color-primary;
+  }
+}

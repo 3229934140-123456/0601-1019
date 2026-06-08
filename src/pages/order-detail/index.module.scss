@@ -1,0 +1,274 @@
+@use '@/styles/variables.scss' as *;
+
+.page {
+  min-height: 100vh;
+  background: $color-bg-page;
+  padding-bottom: 160rpx;
+}
+
+.statusHeader {
+  padding: $spacing-xl $page-padding;
+  background: linear-gradient(135deg, $color-success 0%, #34D399 100%);
+  color: $color-text-white;
+}
+
+.statusIcon {
+  font-size: 64rpx;
+  margin-bottom: $spacing-sm;
+}
+
+.statusTitle {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  margin-bottom: 8rpx;
+}
+
+.statusDesc {
+  font-size: $font-size-sm;
+  opacity: 0.9;
+}
+
+.section {
+  background: $color-bg-card;
+  margin-bottom: $spacing-md;
+  padding: $spacing-md $page-padding;
+}
+
+.storeInfo {
+  display: flex;
+  align-items: center;
+  padding-bottom: $spacing-md;
+  border-bottom: 2rpx solid $color-divider;
+}
+
+.storeIcon {
+  font-size: $font-size-xl;
+  margin-right: $spacing-sm;
+}
+
+.storeName {
+  font-size: $font-size-md;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+}
+
+.deliveryInfo {
+  padding-top: $spacing-md;
+}
+
+.infoRow {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: $spacing-sm;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.infoLabel {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+}
+
+.infoValue {
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+}
+
+.goodsList {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+}
+
+.goodsItem {
+  display: flex;
+  align-items: center;
+}
+
+.goodsImage {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: $radius-md;
+  margin-right: $spacing-md;
+  flex-shrink: 0;
+  background: $color-bg-hover;
+}
+
+.goodsInfo {
+  flex: 1;
+}
+
+.goodsName {
+  font-size: $font-size-md;
+  color: $color-text-primary;
+  font-weight: $font-weight-medium;
+  @include text-ellipsis;
+}
+
+.goodsSpec {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+  margin-top: 8rpx;
+}
+
+.goodsPrice {
+  text-align: right;
+}
+
+.priceValue {
+  font-size: $font-size-md;
+  color: $color-price;
+  font-weight: $font-weight-medium;
+}
+
+.quantity {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+  margin-top: 8rpx;
+}
+
+.sectionTitle {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  margin-bottom: $spacing-md;
+}
+
+.priceDetail {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-sm;
+}
+
+.priceRow {
+  display: flex;
+  justify-content: space-between;
+}
+
+.priceLabel {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.priceAmount {
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+}
+
+.discountAmount {
+  color: $color-success;
+}
+
+.divider {
+  height: 2rpx;
+  background: $color-divider;
+  margin: $spacing-sm 0;
+}
+
+.totalRow {
+  display: flex;
+  justify-content: flex-end;
+  align-items: baseline;
+}
+
+.totalLabel {
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+  margin-right: $spacing-xs;
+}
+
+.totalPrice {
+  font-size: $font-size-lg;
+  color: $color-price;
+  font-weight: $font-weight-bold;
+}
+
+.orderInfo {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-sm;
+}
+
+.orderRow {
+  display: flex;
+  justify-content: space-between;
+}
+
+.orderLabel {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+}
+
+.orderValue {
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+}
+
+.actionButtons {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  gap: $spacing-md;
+  padding: $spacing-md $page-padding;
+  padding-bottom: calc(#{$spacing-md} + env(safe-area-inset-bottom));
+  background: $color-bg-card;
+  box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.06);
+}
+
+.actionBtn {
+  @include button-reset;
+  flex: 1;
+  height: 80rpx;
+  border-radius: $radius-button;
+  font-size: $font-size-md;
+  font-weight: $font-weight-medium;
+
+  &:active {
+    opacity: 0.9;
+  }
+}
+
+.secondaryBtn {
+  background: $color-bg-page;
+  color: $color-text-secondary;
+  border: 2rpx solid $color-border;
+}
+
+.primaryBtn {
+  background: $color-primary;
+  color: $color-text-white;
+}
+
+.receiptSection {
+  background: $color-bg-card;
+  margin-bottom: $spacing-md;
+  padding: $spacing-md $page-padding;
+}
+
+.receiptTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  margin-bottom: $spacing-md;
+}
+
+.receiptContent {
+  background: $color-bg-page;
+  border-radius: $radius-md;
+  padding: $spacing-md;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  line-height: 1.8;
+}
+
+.receiptLine {
+  display: flex;
+  justify-content: space-between;
+}

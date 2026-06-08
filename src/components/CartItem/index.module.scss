@@ -1,0 +1,128 @@
+@use '@/styles/variables.scss' as *;
+
+.cartItem {
+  display: flex;
+  align-items: flex-start;
+  padding: $spacing-md;
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  margin-bottom: $spacing-md;
+  position: relative;
+  box-shadow: $shadow-card;
+}
+
+.productImage {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: $radius-md;
+  flex-shrink: 0;
+  background: $color-bg-hover;
+}
+
+.itemInfo {
+  flex: 1;
+  margin-left: $spacing-md;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.productName {
+  font-size: $font-size-md;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+  line-height: 1.4;
+  @include text-ellipsis;
+}
+
+.productSpec {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+}
+
+.expiryTag {
+  display: inline-block;
+  padding: 4rpx 12rpx;
+  background: $color-secondary-bg;
+  color: $color-warning;
+  font-size: $font-size-xs;
+  border-radius: $radius-sm;
+  align-self: flex-start;
+}
+
+.bottomRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8rpx;
+}
+
+.priceWrapper {
+  display: flex;
+  align-items: baseline;
+}
+
+.priceSymbol {
+  font-size: $font-size-sm;
+  color: $color-price;
+  font-weight: $font-weight-medium;
+}
+
+.priceValue {
+  font-size: $font-size-lg;
+  color: $color-price;
+  font-weight: $font-weight-bold;
+}
+
+.quantityControl {
+  display: flex;
+  align-items: center;
+  background: $color-bg-page;
+  border-radius: $radius-round;
+  padding: 4rpx;
+}
+
+.quantityButton {
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: $color-bg-card;
+  border-radius: $radius-round;
+  transition: all $transition-fast;
+
+  &:active {
+    background: $color-bg-hover;
+  }
+
+  &.quantityButtonDisabled {
+    opacity: 0.4;
+  }
+}
+
+.quantityButtonText {
+  font-size: $font-size-lg;
+  color: $color-text-primary;
+  line-height: 1;
+}
+
+.quantityValue {
+  min-width: 56rpx;
+  text-align: center;
+  font-size: $font-size-md;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+}
+
+.deleteButton {
+  position: absolute;
+  top: $spacing-md;
+  right: $spacing-md;
+  padding: 6rpx 16rpx;
+}
+
+.deleteButtonText {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+}

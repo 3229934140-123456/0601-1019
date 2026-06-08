@@ -359,6 +359,78 @@
   color: $color-text-white;
 }
 
+.afterSaleCard {
+  background: $color-bg-page;
+  border-radius: $radius-md;
+  padding: $spacing-md;
+  border: 2rpx solid $color-divider;
+}
+
+.afterSaleHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: $spacing-sm;
+}
+
+.afterSaleStatus {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-warning;
+}
+
+.afterSaleTime {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.afterSaleContent {
+  margin-bottom: $spacing-md;
+}
+
+.afterSaleReason {
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+  font-weight: $font-weight-medium;
+  margin-bottom: 8rpx;
+}
+
+.afterSaleDesc {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  line-height: 1.5;
+}
+
+.afterSaleBtnRow {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.afterSaleBtn {
+  @include button-reset;
+  height: 60rpx;
+  padding: 0 $spacing-lg;
+  border-radius: $radius-button;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+
+  &:active {
+    opacity: 0.9;
+  }
+}
+
+.afterSaleBtnOutline {
+  background: transparent;
+  border: 2rpx solid $color-primary;
+  color: $color-primary;
+}
+
+.disabledBtn {
+  background: $color-border !important;
+  color: $color-text-tertiary !important;
+  border: none !important;
+}
+
 .actionButtons {
   position: fixed;
   left: 0;

@@ -4,6 +4,7 @@ import Taro from '@tarojs/taro';
 import classnames from 'classnames';
 import { useCart } from '@/store/cart-context';
 import { useUser } from '@/store/user-context';
+import { Coupon } from '@/types';
 import styles from './index.module.scss';
 
 type DeliveryType = 'pickup' | 'takeaway';
@@ -14,9 +15,34 @@ const CheckoutPage: React.FC = () => {
   const [deliveryType, setDeliveryType] = useState<DeliveryType>('takeaway');
   const [selectedCoupon, setSelectedCoupon] = useState<string | null>(null);
 
+  const calculateCouponDiscount = (coupon: Coupon): number => {
+    const orderAmount = finalPrice;
+    switch (coupon.type) {
+      case 'cash':
+        return coupon.value;
+      case 'fullReduce':
+        if (orderAmount >= (coupon.threshold || 0)) {
+          return coupon.value;
+        }
+        return 0;
+      case 'discount':
+        return Math.round(orderAmount * (1 - coupon.value) * 100) / 100;
+      default:
+        return 0;
+    }
+  };
+
+  const isCouponUsable = (coupon: Coupon): boolean => {
+    if (coupon.status !== 'available') return false;
+    if (coupon.type === 'fullReduce') {
+      return finalPrice >= (coupon.threshold || 0);
+    }
+    return true;
+  };
+
   const availableCoupons = useMemo(() => {
-    return coupons.filter(c => c.status === 'available');
-  }, [coupons]);
+    return coupons.filter(c => isCouponUsable(c));
+  }, [coupons, finalPrice]);
   const storeName = '智慧便利店（中心店）';
   const storeAddr = '市中心广场1号';
 
@@ -26,11 +52,27 @@ const CheckoutPage: React.FC = () => {
   };
 
   const handleSelectCoupon = () => {
+    if (availableCoupons.length === 0) {
+      Taro.showToast({ title: '暂无可用优惠券', icon: 'none' });
+      return;
+    }
+
+    const itemList = availableCoupons.map(c => {
+      const discount = calculateCouponDiscount(c);
+      return `${c.name} - 立减¥${discount.toFixed(2)} (${c.description})`;
+    });
+
     Taro.showActionSheet({
-      itemList: availableCoupons.map(c => `${c.name} - ${c.description}`),
+      itemList: ['不使用优惠券', ...itemList],
       success: (res) => {
-        setSelectedCoupon(availableCoupons[res.tapIndex].id);
-        Taro.showToast({ title: '已选择优惠券', icon: 'success' });
+        if (res.tapIndex === 0) {
+          setSelectedCoupon(null);
+          Taro.showToast({ title: '已取消选择', icon: 'none' });
+        } else {
+          const coupon = availableCoupons[res.tapIndex - 1];
+          setSelectedCoupon(coupon.id);
+          Taro.showToast({ title: '已选择优惠券', icon: 'success' });
+        }
       }
     });
   };
@@ -69,8 +111,10 @@ const CheckoutPage: React.FC = () => {
               discountPrice: discountPrice + couponDiscount,
               finalPrice: actualFinalPrice,
               deliveryType,
-              status: 'completed',
+              status: 'paid',
               createTime: new Date().toLocaleString(),
+              payTime: new Date().toLocaleString(),
+              storeName: '智慧便利店（中心店）',
               couponId: selectedCoupon || undefined
             });
 
@@ -89,10 +133,14 @@ const CheckoutPage: React.FC = () => {
 
   const selectedCouponData = useMemo(() => {
     if (!selectedCoupon) return null;
-    return availableCoupons.find(c => c.id === selectedCoupon) || null;
-  }, [selectedCoupon, availableCoupons]);
+    return coupons.find(c => c.id === selectedCoupon) || null;
+  }, [selectedCoupon, coupons]);
 
-  const couponDiscount = selectedCouponData?.discountValue || 0;
+  const couponDiscount = useMemo(() => {
+    if (!selectedCouponData) return 0;
+    return calculateCouponDiscount(selectedCouponData);
+  }, [selectedCouponData]);
+
   const actualFinalPrice = Math.max(0, finalPrice - couponDiscount);
 
   return (

@@ -10,7 +10,7 @@ import styles from './index.module.scss';
 const OrderDetailPage: React.FC = () => {
   const router = useRouter();
   const { orderId } = router.params;
-  const { orders, hasReview, getReview, addReview } = useUser();
+  const { orders, hasReview, getReview, addReview, afterSales } = useUser();
 
   const [showReviewModal, setShowReviewModal] = useState(false);
   const [rating, setRating] = useState(5);
@@ -36,6 +36,13 @@ const OrderDetailPage: React.FC = () => {
   const createTime = order?.createTime || '2026-06-08 14:30:00';
   const deliveryType = order?.deliveryType || 'takeaway';
 
+  const oid = orderId || 'ORD20260608001';
+  const orderAfterSales = afterSales.filter(a => a.orderId === oid);
+  const hasPendingRefund = orderAfterSales.some(
+    a => a.status === 'pending' || a.status === 'processing'
+  );
+  const latestAfterSale = orderAfterSales.length > 0 ? orderAfterSales[0] : null;
+
   useEffect(() => {
     const oid = orderId || 'ORD20260608001';
     if (hasReview(oid)) {
@@ -45,9 +52,13 @@ const OrderDetailPage: React.FC = () => {
   }, [orderId, hasReview, getReview]);
 
   const handleRefund = () => {
+    if (hasPendingRefund) {
+      Taro.showToast({ title: '该订单已有售后申请处理中', icon: 'none' });
+      return;
+    }
     console.log('[OrderDetail] go to refund');
     Taro.navigateTo({
-      url: `/pages/after-sales/index?orderId=${orderId || 'ORD20260608001'}&type=refund`
+      url: `/pages/after-sales/index?orderId=${oid}&type=refund`
     });
   };
 
@@ -186,6 +197,39 @@ const OrderDetailPage: React.FC = () => {
         </View>
       </View>
 
+      {/* 售后状态 */}
+      {latestAfterSale && (
+        <View className={styles.section}>
+          <Text className={styles.sectionTitle}>售后进度</Text>
+          <View className={styles.afterSaleCard}>
+            <View className={styles.afterSaleHeader}>
+              <Text className={styles.afterSaleStatus}>
+                {latestAfterSale.status === 'pending' || latestAfterSale.status === 'processing'
+                  ? '🔄 处理中'
+                  : latestAfterSale.status === 'completed'
+                    ? '✅ 已完成'
+                    : '❌ 已拒绝'}
+              </Text>
+              <Text className={styles.afterSaleTime}>{latestAfterSale.createTime}</Text>
+            </View>
+            <View className={styles.afterSaleContent}>
+              <Text className={styles.afterSaleReason}>
+                退款原因：{latestAfterSale.reason}
+              </Text>
+              <Text className={styles.afterSaleDesc}>{latestAfterSale.description}</Text>
+            </View>
+            <View className={styles.afterSaleBtnRow}>
+              <Button
+                className={classnames(styles.afterSaleBtn, styles.afterSaleBtnOutline)}
+                onClick={() => Taro.navigateTo({ url: '/pages/after-sales/index?tab=record' })}
+              >
+                查看详情
+              </Button>
+            </View>
+          </View>
+        </View>
+      )}
+
       {/* 评价展示（已评价时显示） */}
       {isReviewed && reviewData && (
         <View className={styles.section}>
@@ -259,11 +303,21 @@ const OrderDetailPage: React.FC = () => {
       <View className={styles.actionButtons}>
         {(orderStatus === 'paid' || orderStatus === 'completed') && (
           <>
-            <Button className={`${styles.actionBtn} ${styles.secondaryBtn}`} onClick={handleRefund}>
-              申请退款
+            <Button
+              className={classnames(
+                styles.actionBtn,
+                hasPendingRefund ? styles.disabledBtn : styles.secondaryBtn
+              )}
+              onClick={handleRefund}
+              disabled={hasPendingRefund}
+            >
+              {hasPendingRefund ? '退款处理中' : '申请退款'}
             </Button>
             <Button
-              className={`${styles.actionBtn} ${isReviewed ? styles.secondaryBtn : styles.primaryBtn}`}
+              className={classnames(
+                styles.actionBtn,
+                isReviewed ? styles.secondaryBtn : styles.primaryBtn
+              )}
               onClick={handleReview}
             >
               {isReviewed ? '查看评价' : '评价订单'}

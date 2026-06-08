@@ -11,7 +11,8 @@ export default defineAppConfig({
     'pages/favorites/index',
     'pages/coupons/index',
     'pages/after-sales/index',
-    'pages/stock-reminder/index'
+    'pages/stock-reminder/index',
+    'pages/orders/index'
   ],
   window: {
     backgroundTextStyle: 'light',

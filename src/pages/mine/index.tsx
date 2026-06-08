@@ -48,7 +48,14 @@ const MinePage: React.FC = () => {
 
   const handleOrderClick = (key: string) => {
     console.log('[Mine] order click', key);
-    Taro.showToast({ title: '订单功能开发中', icon: 'none' });
+    let status = 'all';
+    if (key === 'paid') status = 'paid';
+    if (key === 'completed') status = 'completed';
+    if (key === 'refund') {
+      Taro.navigateTo({ url: '/pages/after-sales/index' });
+      return;
+    }
+    Taro.navigateTo({ url: `/pages/orders/index?status=${status}` });
   };
 
   const handleMenuClick = (id: string) => {
@@ -72,7 +79,7 @@ const MinePage: React.FC = () => {
   };
 
   const handleAllOrders = () => {
-    Taro.showToast({ title: '全部订单', icon: 'none' });
+    Taro.navigateTo({ url: '/pages/orders/index?status=all' });
   };
 
   const handleMember = () => {

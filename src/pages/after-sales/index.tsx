@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, Button, ScrollView, Textarea } from '@tarojs/components';
+import React, { useState, useEffect, useMemo } from 'react';
+import { View, Text, Button, ScrollView, Textarea, Image } from '@tarojs/components';
 import Taro, { useRouter } from '@tarojs/taro';
 import classnames from 'classnames';
 import { useUser } from '@/store/user-context';
-import { products } from '@/data/products';
+import { Order } from '@/types';
 import styles from './index.module.scss';
 
 type TabType = 'record' | 'apply';
@@ -20,13 +20,36 @@ const refundReasons: RefundReason[] = [
 const AfterSalesPage: React.FC = () => {
   const router = useRouter();
   const { orderId, type } = router.params;
-  const { afterSales, addAfterSale } = useUser();
+  const { afterSales, addAfterSale, orders } = useUser();
 
-  const [activeTab, setActiveTab] = useState<TabType>(type === 'refund' ? 'apply' : 'record');
+  const getInitialTab = (): TabType => {
+    if (type === 'refund') return 'apply';
+    if (router.params.tab === 'record') return 'record';
+    if (router.params.tab === 'apply') return 'apply';
+    return 'record';
+  };
+
+  const [activeTab, setActiveTab] = useState<TabType>(getInitialTab());
   const [selectedReason, setSelectedReason] = useState<RefundReason | ''>('');
   const [description, setDescription] = useState('');
   const [currentOrderId, setCurrentOrderId] = useState(orderId || '');
-  const [currentOrderNo] = useState(orderId || 'ORD20260608001');
+  const [showOrderPicker, setShowOrderPicker] = useState(false);
+
+  const refundableOrders = useMemo(() => {
+    return orders.filter(o => o.status === 'paid' || o.status === 'completed');
+  }, [orders]);
+
+  const selectedOrder = useMemo(() => {
+    if (!currentOrderId) return null;
+    return orders.find(o => o.id === currentOrderId) || null;
+  }, [currentOrderId, orders]);
+
+  const hasPendingRefund = useMemo(() => {
+    if (!currentOrderId) return false;
+    return afterSales.some(
+      a => a.orderId === currentOrderId && (a.status === 'pending' || a.status === 'processing')
+    );
+  }, [currentOrderId, afterSales]);
 
   useEffect(() => {
     if (orderId) {
@@ -43,7 +66,27 @@ const AfterSalesPage: React.FC = () => {
   };
 
   const handleSelectOrder = () => {
-    Taro.showToast({ title: '选择订单功能开发中', icon: 'none' });
+    if (refundableOrders.length === 0) {
+      Taro.showToast({ title: '暂无可退款的订单', icon: 'none' });
+      return;
+    }
+    setShowOrderPicker(true);
+  };
+
+  const handlePickOrder = (order: Order) => {
+    const hasPending = afterSales.some(
+      a => a.orderId === order.id && (a.status === 'pending' || a.status === 'processing')
+    );
+    if (hasPending) {
+      Taro.showToast({ title: '该订单已有售后申请处理中', icon: 'none' });
+      return;
+    }
+    setCurrentOrderId(order.id);
+    setShowOrderPicker(false);
+  };
+
+  const handleCancelPick = () => {
+    setShowOrderPicker(false);
   };
 
   const handleSubmit = () => {
@@ -55,15 +98,19 @@ const AfterSalesPage: React.FC = () => {
       Taro.showToast({ title: '请填写退款说明', icon: 'none' });
       return;
     }
-    if (!currentOrderId) {
+    if (!currentOrderId || !selectedOrder) {
       Taro.showToast({ title: '请选择订单', icon: 'none' });
+      return;
+    }
+    if (hasPendingRefund) {
+      Taro.showToast({ title: '该订单已有售后申请处理中', icon: 'none' });
       return;
     }
 
     const afterSaleItem = {
       id: `AS${Date.now()}`,
       orderId: currentOrderId,
-      orderNo: currentOrderNo,
+      orderNo: selectedOrder.orderNo,
       reason: selectedReason,
       description: description.trim(),
       status: 'pending' as const,
@@ -102,11 +149,6 @@ const AfterSalesPage: React.FC = () => {
       default:
         return styles.statusPending;
     }
-  };
-
-  const mockOrderItem = {
-    product: products[0],
-    quantity: 2
   };
 
   return (
@@ -170,18 +212,31 @@ const AfterSalesPage: React.FC = () => {
             <Text className={styles.sectionTitle}>选择订单</Text>
             <View className={styles.orderSelector} onClick={handleSelectOrder}>
               <View className={styles.orderPreview}>
-                <Text className={styles.orderPreviewNo}>
-                  {currentOrderId ? `订单号：${currentOrderNo}` : '请选择要售后的订单'}
-                </Text>
-                {currentOrderId && (
-                  <View className={styles.orderPreviewItem}>
-                    <Text className={styles.orderPreviewName}>{mockOrderItem.product.name}</Text>
-                    <Text className={styles.orderPreviewQty}>x{mockOrderItem.quantity}</Text>
-                  </View>
+                {selectedOrder ? (
+                  <>
+                    <Text className={styles.orderPreviewNo}>订单号：{selectedOrder.orderNo}</Text>
+                    {selectedOrder.items.slice(0, 2).map(item => (
+                      <View key={item.product.id} className={styles.orderPreviewItem}>
+                        <Text className={styles.orderPreviewName}>{item.product.name}</Text>
+                        <Text className={styles.orderPreviewQty}>x{item.quantity}</Text>
+                      </View>
+                    ))}
+                    {selectedOrder.items.length > 2 && (
+                      <Text className={styles.orderMore}>...共{selectedOrder.items.length}件商品</Text>
+                    )}
+                    <Text className={styles.orderAmount}>
+                      实付金额：¥{selectedOrder.finalPrice.toFixed(2)}
+                    </Text>
+                  </>
+                ) : (
+                  <Text className={styles.orderPlaceholder}>请选择要售后的订单</Text>
                 )}
               </View>
               <Text className={styles.selectorArrow}>›</Text>
             </View>
+            {hasPendingRefund && (
+              <Text className={styles.refundTip}>该订单已有售后申请处理中</Text>
+            )}
           </View>
 
           {/* 退款原因 */}
@@ -221,11 +276,72 @@ const AfterSalesPage: React.FC = () => {
 
           {/* 提交按钮 */}
           <View className={styles.submitSection}>
-            <Button className={styles.submitBtn} onClick={handleSubmit}>
-              提交申请
+            <Button
+              className={classnames(styles.submitBtn, hasPendingRefund && styles.submitBtnDisabled)}
+              onClick={handleSubmit}
+              disabled={hasPendingRefund}
+            >
+              {hasPendingRefund ? '已有售后申请' : '提交申请'}
             </Button>
           </View>
         </ScrollView>
+      )}
+
+      {/* 订单选择弹窗 */}
+      {showOrderPicker && (
+        <View className={styles.orderPickerModal}>
+          <View className={styles.orderPickerContent}>
+            <View className={styles.pickerHeader}>
+              <Text className={styles.pickerTitle}>选择订单</Text>
+              <Text className={styles.pickerClose} onClick={handleCancelPick}>×</Text>
+            </View>
+            <ScrollView className={styles.pickerList} scrollY>
+              {refundableOrders.length > 0 ? (
+                refundableOrders.map(order => {
+                  const hasPending = afterSales.some(
+                    a => a.orderId === order.id && (a.status === 'pending' || a.status === 'processing')
+                  );
+                  return (
+                    <View
+                      key={order.id}
+                      className={classnames(
+                        styles.pickerItem,
+                        currentOrderId === order.id && styles.pickerItemSelected,
+                        hasPending && styles.pickerItemDisabled
+                      )}
+                      onClick={() => !hasPending && handlePickOrder(order)}
+                    >
+                      <View className={styles.pickerItemHeader}>
+                        <Text className={styles.pickerOrderNo}>{order.orderNo}</Text>
+                        <Text className={styles.pickerAmount}>¥{order.finalPrice.toFixed(2)}</Text>
+                      </View>
+                      <View className={styles.pickerItemGoods}>
+                        {order.items.slice(0, 3).map(item => (
+                          <Image
+                            key={item.product.id}
+                            className={styles.pickerGoodsImg}
+                            src={item.product.image}
+                            mode="aspectFill"
+                          />
+                        ))}
+                        {order.items.length > 3 && (
+                          <Text className={styles.pickerMore}>+{order.items.length - 3}</Text>
+                        )}
+                      </View>
+                      {hasPending && (
+                        <Text className={styles.pickerItemTip}>售后处理中</Text>
+                      )}
+                    </View>
+                  );
+                })
+              ) : (
+                <View className={styles.emptyPicker}>
+                  <Text className={styles.emptyPickerText}>暂无可退款的订单</Text>
+                </View>
+              )}
+            </ScrollView>
+          </View>
+        </View>
       )}
     </View>
   );
